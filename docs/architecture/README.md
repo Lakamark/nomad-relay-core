@@ -46,6 +46,12 @@ for application code and review compatibility before upgrading.
 
 ## Independent tools
 
+[Application diagnostics](diagnostics.md) explains how to share the HTTP
+router with a check and interpret the results.
+
+[Route diagnostics](route-diagnostics.md) reports conflicting registrations
+and their origins before a request reaches a handler.
+
 [Console assembly](console.md) accepts commands directly or through a
 loader. [File generation](generator.md) also works outside the console.
 [Strict date parsing](datetime.md) needs only a value, format and timezone.

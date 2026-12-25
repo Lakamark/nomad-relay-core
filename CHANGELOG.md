@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.0-alpha.5 - 2026-12-25
+
+### Added
+
+- Implement custom checks with `DiagnosticInterface` and return immutable
+  results with success, info, warning or error severity.
+- Use `ApplicationFactory::createRuntime()` to inspect the same router that
+  handles HTTP requests. Existing `create()` calls still return an application.
+- Run [route conflict checks](docs/architecture/diagnostics.md) with
+  `RouteConflictDiagnostic` for one generic error per violation.
+- Inspect duplicate route names and overlapping HTTP methods with
+  `Router::diagnoseRoutes()` or `RouteConflictDetector::detect()`.
+- Trace conflicts to application, module and discovered controller
+  registrations when origin metadata is available.
+- Support custom origins through `RouteRegistrationsProviderInterface`
+  while keeping existing route providers compatible.
+
+See [Route diagnostics](docs/architecture/route-diagnostics.md).
+
 ## 0.1.0-alpha.4 - 2026-12-25
 
 ### Added

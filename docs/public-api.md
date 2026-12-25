@@ -9,7 +9,7 @@ It makes no version-to-version compatibility guarantee for pre-release builds.
 Core uses the format `MAJOR.MINOR.PATCH` with a pre-release suffix for
 evaluation builds. The first published tag was `v0.1.0-alpha.1`. Subsequent
 alpha builds for the same target increment the suffix, for example
-`v0.1.0-alpha.4`. A branch name can move as commits land.
+`v0.1.0-alpha.5`. A branch name can move as commits land.
 
 Until the first stable release, review the [changelog](../CHANGELOG.md)
 for breaking changes even when only the alpha number changes. After
@@ -29,6 +29,7 @@ application. An internal class can change even if PHP permits direct access.
 | Goal | Contract | What your code supplies |
 | --- | --- | --- |
 | Initialize a module | [ModuleInterface](../src/Contracts/Module/ModuleInterface.php) | A public `load(): void` method |
+| Supply registration origins | [RouteRegistrationsProviderInterface](../src/Contracts/Routing/RouteRegistrationsProviderInterface.php) | Repeatable registrations in the same order as `routes()` |
 | Provide routes explicitly | [RoutesProviderInterface](../src/Contracts/Routing/RoutesProviderInterface.php) | A repeatable `routes(): iterable` producing `RouteDefinition` objects |
 | Discover routes from attributes | [AbstractHttpModule](../src/Modules/AbstractHttpModule.php) and [Route](../src/Attribute/Routing/Route.php) | Public handlers with the [required signature](architecture/routing.md) |
 | Discover HTTP controllers automatically | [DiscoverControllers](../src/Attribute/Routing/DiscoverControllers.php) and [Route](../src/Attribute/Routing/Route.php) | An enabled module and eligible controller classes following the [discovery conventions](architecture/controller-discovery.md) |
@@ -38,6 +39,36 @@ application. An internal class can change even if PHP permits direct access.
 
 A route provider that participates in the module lifecycle also implements
 `ModuleInterface`. Extending `AbstractHttpModule` satisfies both contracts.
+
+## Application diagnostics
+
+Available since `v0.1.0-alpha.5`. All names are relative to `NomadRelay`.
+
+- Implement `Contracts\Diagnostic\DiagnosticInterface::inspect()` to return
+  an iterable of `Diagnostic\DiagnosticResult` objects.
+- Read `Diagnostic\DiagnosticSeverity` from each result. Invalid input raises
+  `Exception\Diagnostic\InvalidDiagnosticCodeException` or
+  `Exception\Diagnostic\InvalidDiagnosticMessageException`.
+- Use `Application\ApplicationFactory::createRuntime()` to obtain an
+  `Application\ApplicationRuntime` with public readonly `application` and
+  `router` references.
+- Pass the runtime router to `Routing\Diagnostic\RouteConflictDiagnostic`.
+
+See [Application diagnostics](architecture/diagnostics.md) for examples and
+failure handling.
+
+## Route diagnostics
+
+Use `Router::diagnoseRoutes()` for configured routes or
+`Routing\Diagnostic\RouteConflictDetector::detect()` for an iterable of
+definitions and registrations. Both return a list of `RouteConflict`
+objects classified by `RouteConflictType` in the same diagnostic namespace.
+Each side can have its own optional `Routing\RouteOrigin`.
+
+Use `Routing\RouteRegistration` to associate a definition with an origin.
+Inspect `Routing\RouteOriginType` to distinguish application, module and
+controller registrations. See [Route diagnostics](architecture/route-diagnostics.md)
+for examples and limitations.
 
 ## Automatic controller discovery
 
@@ -101,6 +132,7 @@ you install for the exact annotations.
 | `CoreServiceDefinitions` | Pass overrides to `ContainerFactory::create()` |
 | `ValidatingCommandLoader` | Pass a Symfony loader to `ConsoleFactory::create()` |
 | `DefinitionValidator` | Construct a `ModuleDefinition` |
+| `RouteConflictScanner`, `RouteConflictRules` | Use `Router::diagnoseRoutes()` or `RouteConflictDetector::detect()` |
 | `RouteDefinitionValidator`, `RouteCollectionAdapter` | Use `Router::routes()`, `handle()` or `generateUri()` |
 | `MiddlewareRequestHandler`, `SingleUseRequestHandler` | Pass middleware to `HttpPipeline` or `ApplicationFactory` |
 
