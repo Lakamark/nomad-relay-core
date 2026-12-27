@@ -9,7 +9,7 @@ It makes no version-to-version compatibility guarantee for pre-release builds.
 Core uses the format `MAJOR.MINOR.PATCH` with a pre-release suffix for
 evaluation builds. The first published tag was `v0.1.0-alpha.1`. Subsequent
 alpha builds for the same target increment the suffix, for example
-`v0.1.0-alpha.5`. A branch name can move as commits land.
+`v0.1.0-alpha.6`. A branch name can move as commits land.
 
 Until the first stable release, review the [changelog](../CHANGELOG.md)
 for breaking changes even when only the alpha number changes. After
@@ -39,6 +39,28 @@ application. An internal class can change even if PHP permits direct access.
 
 A route provider that participates in the module lifecycle also implements
 `ModuleInterface`. Extending `AbstractHttpModule` satisfies both contracts.
+
+## Application configuration
+
+Available since `v0.1.0-alpha.6`.
+
+Applications can create an immutable configuration from an explicit
+array of environment values using `ApplicationConfig::fromEnvironment()`.
+
+| Type | Purpose |
+| --- | --- |
+| `NomadRelay\Configuration\ApplicationConfig` | Expose validated application settings |
+| `NomadRelay\Configuration\Environment` | Represent supported application environments |
+| `NomadRelay\Exception\Configuration\InvalidConfigurationException` | Report invalid application settings |
+
+The default container provides a shared configuration instance.
+Applications may supply their own validated instance through
+`ContainerFactory::create()`.
+
+Environment loading and application-specific configuration remain
+the responsibility of the host application.
+
+See [application configuration](architecture/configuration.md).
 
 ## Application diagnostics
 
@@ -109,6 +131,7 @@ the application boundary and inject the services each module needs.
 | Area | Entry points |
 | --- | --- |
 | [Container](architecture/container.md) | `Container\ContainerFactory` returns a PSR-11 container |
+| [Configuration](architecture/configuration.md) | `Configuration\ApplicationConfig`, `Configuration\Environment` |
 | [Application](architecture/application.md) | `Application\ApplicationFactory`, `Application\Application`, `Kernel`, `Kernel\KernelState` |
 | [Modules](architecture/modules.md) | `Modules\ModuleRegistry`, `ModuleDefinition`, `ModuleOrigin`, `ModuleLoaderFactory` and `ModuleLoader` in the same namespace |
 | [Routing](architecture/routing.md) | `Routing\Router`, `Routing\RouteDefinition`, `Routing\AttributeRouteReader` |

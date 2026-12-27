@@ -30,7 +30,7 @@ Use PHP `^8.4.1` and Composer. From your application directory, install
 [NomadRelay Core on Packagist](https://packagist.org/packages/lakamark/nomad-relay-core).
 
 ```sh
-composer require lakamark/nomad-relay-core:0.1.0-alpha.5
+composer require lakamark/nomad-relay-core:0.1.0-alpha.6
 ```
 
 The exact version selects this alpha release without changing your project's
@@ -89,6 +89,7 @@ greeting service through a module and a console command.
 | Task | Start here |
 | --- | --- |
 | Bind an interface, configure a scalar or replace the default logger | [Container](https://github.com/Lakamark/nomad-relay-core/blob/main/docs/architecture/container.md) |
+| Validate application settings and inject configuration into services | [Application configuration](docs/architecture/configuration.md) |
 | Choose which modules run and in what order | [Modules](https://github.com/Lakamark/nomad-relay-core/blob/main/docs/architecture/modules.md) |
 | Run a check against the application router | [Application diagnostics](docs/architecture/diagnostics.md) |
 | Find conflicting routes and identify their owners | [Route diagnostics](docs/architecture/route-diagnostics.md) |
